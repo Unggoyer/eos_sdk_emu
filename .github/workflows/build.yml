@@ -35,14 +35,12 @@ jobs:
 
       - name: Configure and Build (${{ matrix.arch }})
         run: |
-          Remove-Item "C:\vcpkg\installed\${{ matrix.triplet }}\share\protobuf\vcpkg-cmake-wrapper.cmake" -ErrorAction SilentlyContinue
           (Get-Content CMakeLists.txt) `
             -replace 'VERSION 3(\.0)?\b', 'VERSION 3.5' `
-            -replace 'find_package\(\s*Protobuf', 'find_package(Protobuf CONFIG' |
+            -replace 'include\(FindProtobuf\)', '' |
             Set-Content CMakeLists.txt
           cmake -S . -B build -A ${{ matrix.cmake_arch }} `
             "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" `
-            "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON" `
             "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" `
             "-DVCPKG_TARGET_TRIPLET=${{ matrix.triplet }}" `
             ${{ matrix.cmake_flag }}
@@ -53,8 +51,5 @@ jobs:
         with:
           name: eos-sdk-dll-${{ matrix.arch }}
           path: |
-            build/**/*.dll
-            C:\vcpkg\installed\${{ matrix.triplet }}\bin\*.dll
-
             build/**/*.dll
             C:\vcpkg\installed\${{ matrix.triplet }}\bin\*.dll
