@@ -35,11 +35,14 @@ jobs:
 
       - name: Configure and Build (${{ matrix.arch }})
         run: |
-          (Get-Content CMakeLists.txt) -replace 'VERSION 3(\.0)?\b', 'VERSION 3.5' | Set-Content CMakeLists.txt
+          (Get-Content CMakeLists.txt) `
+            -replace 'VERSION 3(\.0)?\b', 'VERSION 3.5' `
+            -replace 'find_package\(\s*Protobuf', 'find_package(Protobuf CONFIG' |
+            Set-Content CMakeLists.txt
           cmake -S . -B build -A ${{ matrix.cmake_arch }} `
             "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" `
+            "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON" `
             "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" `
-            "-DProtobuf_DIR=$env:VCPKG_INSTALLATION_ROOT/installed/${{ matrix.triplet }}/share/protobuf" `
             "-DVCPKG_TARGET_TRIPLET=${{ matrix.triplet }}" `
             ${{ matrix.cmake_flag }}
           cmake --build build --config Release
