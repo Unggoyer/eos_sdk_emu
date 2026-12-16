@@ -1,27 +1,43 @@
-name: Build EOS DLL
+name: Build EOS DLL (x64 & x86)
 on: workflow_dispatch
 
 jobs:
   build:
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            cmake_arch: x64
+            cmake_flag: -DX64=ON
+            triplet: x64-windows-static
+          - arch: x86
+            cmake_arch: Win32
+            cmake_flag: -DX86=ON
+            triplet: x86-windows-static
+
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
 
-      - name: Install dependencies
-        run: vcpkg install protobuf:x64-windows-static nlohmann-json:x64-windows-static
+      - name: Setup vcpkg with cache
+        uses: lukka/run-vcpkg@v11
+        with:
+          vcpkgArguments: 'protobuf nlohmann-json'
+          vcpkgTriplet: ${{ matrix.triplet }}
 
-      - name: Configure and Build
+      - name: Configure and Build (${{ matrix.arch }})
         run: |
-          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 `
-            -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" `
-            -DVCPKG_TARGET_TRIPLET=x64-windows-static `
-            -DX64=ON
+          cmake -S . -B build -G "Visual Studio 17 2022" -A ${{ matrix.cmake_arch }} `
+            -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" `
+            -DVCPKG_TARGET_TRIPLET=${{ matrix.triplet }} `
+            ${{ matrix.cmake_flag }}
           cmake --build build --config Release
 
-      - name: Upload DLL
+      - name: Upload ${{ matrix.arch }} DLL
         uses: actions/upload-artifact@v4
         with:
-          name: eos-sdk-dll
-          path: build/bin/Release/*.dll
+          name: eos-sdk-dll-${{ matrix.arch }}
+          path: build/**/*.dll
