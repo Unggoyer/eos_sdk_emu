@@ -11,11 +11,11 @@ jobs:
           - arch: x64
             cmake_arch: x64
             cmake_flag: -DX64=ON
-            triplet: x64-windows-static
+            triplet: x64-windows
           - arch: x86
             cmake_arch: Win32
             cmake_flag: -DX86=ON
-            triplet: x86-windows-static
+            triplet: x86-windows
 
     steps:
       - uses: actions/checkout@v4
@@ -47,4 +47,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: eos-sdk-dll-${{ matrix.arch }}
-          path: build/**/*.dll
+          path: |
+            build/**/*.dll
+            C:\vcpkg\installed\${{ matrix.triplet }}\bin\*.dll
+
