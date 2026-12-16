@@ -47,10 +47,14 @@ jobs:
             ${{ matrix.cmake_flag }}
           cmake --build build --config Release
 
+      - name: Collect ${{ matrix.arch }} DLLs
+        run: |
+          New-Item -ItemType Directory -Force -Path release_out
+          Get-ChildItem -Path build -Recurse -Filter *.dll | Copy-Item -Destination release_out
+          Copy-Item "C:\vcpkg\installed\${{ matrix.triplet }}\bin\*.dll" -Destination release_out
+
       - name: Upload ${{ matrix.arch }} DLL
         uses: actions/upload-artifact@v4
         with:
           name: eos-sdk-dll-${{ matrix.arch }}
-          path: |
-            build/**/*.dll
-            C:\vcpkg\installed\${{ matrix.triplet }}\bin\*.dll
+          path: release_out/*.dll
