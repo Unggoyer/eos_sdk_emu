@@ -22,16 +22,22 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Setup vcpkg with cache
-        uses: lukka/run-vcpkg@v11
+      - name: Cache vcpkg packages
+        uses: actions/cache@v4
         with:
-          vcpkgArguments: 'protobuf nlohmann-json'
-          vcpkgTriplet: ${{ matrix.triplet }}
+          path: |
+            C:\vcpkg\installed
+            ~\AppData\Local\vcpkg\archives
+          key: vcpkg-${{ matrix.triplet }}-protobuf-json
+
+      - name: Install dependencies (${{ matrix.triplet }})
+        run: vcpkg install protobuf:${{ matrix.triplet }} nlohmann-json:${{ matrix.triplet }}
 
       - name: Configure and Build (${{ matrix.arch }})
         run: |
-          cmake -S . -B build -G "Visual Studio 17 2022" -A ${{ matrix.cmake_arch }} `
-            -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" `
+          cmake -S . -B build -A ${{ matrix.cmake_arch }} `
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 `
+            -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" `
             -DVCPKG_TARGET_TRIPLET=${{ matrix.triplet }} `
             ${{ matrix.cmake_flag }}
           cmake --build build --config Release
