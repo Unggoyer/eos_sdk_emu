@@ -35,10 +35,11 @@ jobs:
 
       - name: Configure and Build (${{ matrix.arch }})
         run: |
+          (Get-Content CMakeLists.txt) -replace 'VERSION 3(\.0)?\b', 'VERSION 3.5' | Set-Content CMakeLists.txt
           cmake -S . -B build -A ${{ matrix.cmake_arch }} `
-            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 `
-            -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" `
-            -DVCPKG_TARGET_TRIPLET=${{ matrix.triplet }} `
+            "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" `
+            "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" `
+            "-DVCPKG_TARGET_TRIPLET=${{ matrix.triplet }}" `
             ${{ matrix.cmake_flag }}
           cmake --build build --config Release
 
