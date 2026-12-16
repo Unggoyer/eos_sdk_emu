@@ -39,6 +39,7 @@ jobs:
           cmake -S . -B build -A ${{ matrix.cmake_arch }} `
             "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" `
             "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" `
+            "-DProtobuf_DIR=$env:VCPKG_INSTALLATION_ROOT/installed/${{ matrix.triplet }}/share/protobuf" `
             "-DVCPKG_TARGET_TRIPLET=${{ matrix.triplet }}" `
             ${{ matrix.cmake_flag }}
           cmake --build build --config Release
@@ -50,4 +51,3 @@ jobs:
           path: |
             build/**/*.dll
             C:\vcpkg\installed\${{ matrix.triplet }}\bin\*.dll
-
