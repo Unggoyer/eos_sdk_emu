@@ -37,7 +37,8 @@ jobs:
         run: |
           (Get-Content CMakeLists.txt) `
             -replace 'VERSION 3(\.0)?\b', 'VERSION 3.5' `
-            -replace 'include\(FindProtobuf\)', '' |
+            -replace 'include\(FindProtobuf\)', '' `
+            -replace 'abseil_dll\.lib', '' |
             Set-Content CMakeLists.txt
           cmake -S . -B build -A ${{ matrix.cmake_arch }} `
             "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" `
